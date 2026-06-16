@@ -1,35 +1,102 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function SignupPage() {
-  return (
-    <main className="flex flex-1 flex-col items-center justify-center p-8">
-      <div className="w-full max-w-sm">
-        <h1 className="mb-6 text-2xl font-semibold tracking-tight">Sign up</h1>
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-        <form className="flex flex-col gap-4">
-          <input
-            type="email"
-            placeholder="Email"
-            className="rounded-lg border border-zinc-300 px-4 py-2 outline-none focus:border-black"
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            className="rounded-lg border border-zinc-300 px-4 py-2 outline-none focus:border-black"
-          />
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    if (!email || !password) {
+      setError("Please fill in all fields.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:5005/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.status === 201) {
+        router.push(`/login?message=${encodeURIComponent(data.message || "Account created successfully. You can now log in.")}`);
+      } else {
+        setError(data.message || "Something went wrong. Please try again.");
+      }
+    } catch (err) {
+      setError("Unable to connect to the authentication server.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="flex flex-1 flex-col items-center justify-center p-8 bg-zinc-50 dark:bg-[#0a0a0a] min-h-screen">
+      <div className="w-full max-w-md p-8 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-950/40 backdrop-blur-md shadow-xl transition-all">
+        <h1 className="mb-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Create an account</h1>
+        <p className="mb-6 text-sm text-zinc-500 dark:text-zinc-400">Sign up to get started and keep yourself logged in.</p>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Email Address</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              disabled={loading}
+              className="rounded-lg border border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 px-4 py-2.5 outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all disabled:opacity-50"
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              disabled={loading}
+              className="rounded-lg border border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 px-4 py-2.5 outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all disabled:opacity-50"
+              required
+            />
+          </div>
           <button
             type="submit"
-            className="rounded-lg bg-black px-4 py-2 font-medium text-white transition-colors hover:bg-zinc-700"
+            disabled={loading}
+            className="mt-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 px-4 py-2.5 font-medium text-white dark:text-zinc-900 transition-all hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] disabled:opacity-50"
           >
-            Create account
+            {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
 
-        {/* TODO: show a message here when the email is already taken. */}
+        {error && (
+          <div className="mt-4 p-3.5 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-sm font-medium flex items-start gap-2 animate-fadeIn">
+            <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>{error}</span>
+          </div>
+        )}
 
-        <p className="mt-6 text-sm text-zinc-500">
+        <p className="mt-6 text-sm text-zinc-500 dark:text-zinc-400 text-center">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-white underline">
+          <Link href="/login" className="font-semibold text-zinc-900 dark:text-white hover:underline transition-all">
             Log in
           </Link>
         </p>
@@ -37,3 +104,4 @@ export default function SignupPage() {
     </main>
   );
 }
+
