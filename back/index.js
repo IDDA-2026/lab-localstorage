@@ -69,6 +69,30 @@ app.post("/login", (req, res) => {
   return res.status(200).json({ token });
 });
 
+function requireAuth(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "No token provided." });
+  }
+
+  const token = authHeader.slice("Bearer ".length);
+
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    return next();
+  } catch {
+    return res.status(401).json({ message: "Invalid or expired token." });
+  }
+}
+
+// GET /profile
+// Header: Authorization: Bearer <token>
+// Returns the email from the verified JWT.
+app.get("/profile", requireAuth, (req, res) => {
+  return res.status(200).json({ email: req.user.email });
+});
+
 app.listen(PORT, () => {
   console.log(`Auth API listening on http://localhost:${PORT}`);
 });
