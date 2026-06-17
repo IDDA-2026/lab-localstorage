@@ -1,39 +1,39 @@
-import Link from "next/link";
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function SignupPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const router = useRouter();
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    const res = await fetch('http://localhost:5005/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      // Pass a success message to the login page via query param
+      router.push('/login?created=1');
+    } else {
+      setError(data.message);
+    }
+  }
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center p-8">
-      <div className="w-full max-w-sm">
-        <h1 className="mb-6 text-2xl font-semibold tracking-tight">Sign up</h1>
-
-        <form className="flex flex-col gap-4">
-          <input
-            type="email"
-            placeholder="Email"
-            className="rounded-lg border border-zinc-300 px-4 py-2 outline-none focus:border-black"
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            className="rounded-lg border border-zinc-300 px-4 py-2 outline-none focus:border-black"
-          />
-          <button
-            type="submit"
-            className="rounded-lg bg-black px-4 py-2 font-medium text-white transition-colors hover:bg-zinc-700"
-          >
-            Create account
-          </button>
-        </form>
-
-        {/* TODO: show a message here when the email is already taken. */}
-
-        <p className="mt-6 text-sm text-zinc-500">
-          Already have an account?{" "}
-          <Link href="/login" className="font-medium text-white underline">
-            Log in
-          </Link>
-        </p>
-      </div>
-    </main>
+    <form onSubmit={handleSubmit} className="max-w-sm mx-auto mt-20 flex flex-col gap-4">
+      <h1 className="text-2xl font-semibold">Sign up</h1>
+      {error && <p className="text-red-500">{error}</p>}
+      <input value={email} onChange={e => setEmail(e.target.value)}
+        type="email" placeholder="Email" className="border p-2 rounded" required />
+      <input value={password} onChange={e => setPassword(e.target.value)}
+        type="password" placeholder="Password" className="border p-2 rounded" required />
+      <button type="submit" className="bg-blue-600 text-white p-2 rounded">Create account</button>
+    </form>
   );
 }
