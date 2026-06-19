@@ -3,9 +3,10 @@
 // This backend is DONE. You (the student) do not need to change anything in this
 // folder. Treat it as a black box that you talk to over HTTP from the frontend.
 //
-// It exposes two endpoints:
-//   POST /signup  -> creates a user in memory
-//   POST /login   -> checks the credentials and hands back a JWT
+// It exposes three endpoints:
+//   POST /signup   -> creates a user in memory
+//   POST /login    -> checks the credentials and hands back a JWT
+//   GET  /profile  -> returns the logged-in user's email (requires Bearer token)
 
 const express = require("express");
 const cors = require("cors");
@@ -67,6 +68,34 @@ app.post("/login", (req, res) => {
   const token = jwt.sign({ email: user.email }, JWT_SECRET, { expiresIn: "1h" });
 
   return res.status(200).json({ token });
+});
+
+function authMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "No token provided." });
+  }
+
+  const token = authHeader.slice(7);
+
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch (error) {
+    if (error.name === "TokenExpiredError") {
+      return res.status(401).json({ message: "Token expired." });
+    }
+
+    return res.status(401).json({ message: "Invalid token." });
+  }
+}
+
+// GET /profile
+// Header: Authorization: Bearer <token>
+// Returns the email baked into the token after verifying it.
+app.get("/profile", authMiddleware, (req, res) => {
+  return res.status(200).json({ email: req.user.email });
 });
 
 app.listen(PORT, () => {
