@@ -1,10 +1,10 @@
-
+// front/app/page.js (Home)
 "use client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-// Simple JWT decoder — works in the browser
+
 function decodeJWT(token) {
   try {
     const base64Url = token.split(".")[1];
@@ -27,16 +27,15 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Run only on the client — localStorage is not available on the server
+   
     const token = localStorage.getItem("auth_token");
 
     if (!token) {
-      // No token → not logged in → redirect to login
+     
       router.push("/login");
       return;
     }
 
-    // Decode the token to get the user's email
     const payload = decodeJWT(token);
     if (payload && payload.email) {
       setUserEmail(payload.email);
@@ -54,7 +53,7 @@ export default function Home() {
     router.push("/login");
   };
 
-  // Show nothing (or a spinner) while checking authentication
+  
   if (isLoading) {
     return (
       <main className="flex flex-1 flex-col items-center justify-center p-8">

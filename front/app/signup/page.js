@@ -27,7 +27,7 @@ export default function SignupPage() {
       const data = await res.json();
 
       if (res.status === 201) {
-        // Success — redirect to login with a success message
+        
         router.push("/login?message=Account+created+successfully.+Please+log+in.");
       } else if (res.status === 409) {
         setMessage(data.message || "That email is already registered.");

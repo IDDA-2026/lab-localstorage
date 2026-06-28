@@ -14,7 +14,7 @@ export default function LoginPage() {
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Read success message from URL (e.g. after signup)
+  
   useEffect(() => {
     const msg = searchParams.get("message");
     if (msg) {
@@ -38,7 +38,7 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.status === 200 && data.token) {
-        // ✅ KEY MOMENT: save the token in localStorage
+       
         localStorage.setItem("auth_token", data.token);
         router.push("/");
       } else if (res.status === 401) {
